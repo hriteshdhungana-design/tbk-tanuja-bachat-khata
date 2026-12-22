@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123c35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>TBK – तनुजा बचत खाता</title>
+<style>
+:root{--bg:#f3f6f4;--ink:#172522;--muted:#65736e;--green:#146b53;--green2:#e4f3ed;--red:#b83c42;--card:#fff;--line:#e4ebe7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:linear-gradient(135deg,#123c35,#18785b);color:white;padding:24px 18px 22px;border-radius:0 0 24px 24px}
+.brand{font-size:13px;letter-spacing:1.5px;opacity:.85;font-weight:800}.headrow{display:flex;justify-content:space-between;align-items:center;gap:12px}.headrow h1{font-size:22px;margin:7px 0 3px}.sub{font-size:13px;opacity:.82}
+main{max-width:760px;margin:auto;padding:16px 14px calc(92px + env(safe-area-inset-bottom))}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:-2px}.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 3px 12px #153d3010}.stat small{color:var(--muted);display:block;font-size:12px}.stat strong{display:block;font-size:19px;margin-top:5px;overflow-wrap:anywhere}.stat .dot{font-size:17px;margin-right:5px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.navbtn{border:1px solid var(--line);background:white;border-radius:13px;padding:10px 4px;color:var(--ink);font:inherit;font-size:11px;font-weight:650}.navbtn span{display:block;font-size:21px;margin-bottom:3px}.navbtn.active{background:var(--green2);border-color:#9acdb8;color:#10563f}
+h2{font-size:18px;margin:5px 0 13px}.section{display:none}.section.active{display:block}.field{margin:11px 0}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:5px}.field input,.field select{width:100%;border:1px solid #d5dfd9;border-radius:10px;padding:12px;font:inherit;background:#fff;color:var(--ink)}button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent} input,select{font-size:16px}.primary{border:0;border-radius:11px;background:var(--green);color:white;padding:12px 16px;font:inherit;font-weight:700;width:100%;margin-top:8px}.secondary{border:1px solid #cbd9d1;background:#fff;color:var(--green);border-radius:10px;padding:9px 12px;font:inherit;font-weight:650}.danger{color:var(--red);border-color:#edc6c8}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.muted{color:var(--muted);font-size:12px}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}.itemtop{display:flex;justify-content:space-between;gap:10px}.amt{font-weight:800;white-space:nowrap}.deposit{color:var(--green)}.withdraw{color:var(--red)}.empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}.pill{display:inline-block;background:#edf3ef;color:#3c6252;border-radius:30px;padding:3px 8px;font-size:11px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.toolbar button{flex:1}.hidden{display:none!important}.lock{min-height:100vh;display:grid;place-items:center;padding:20px}.lockbox{width:min(100%,390px);background:white;padding:24px;border-radius:20px;box-shadow:0 10px 35px #0001}.lockbox h1{margin:0 0 6px}.foot{font-size:11px;color:var(--muted);text-align:center;margin-top:20px;line-height:1.5}.notice{background:#fff6df;border:1px solid #f0dfa9;border-radius:12px;padding:11px;font-size:12px;color:#715516;margin:12px 0}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}nav{grid-template-columns:repeat(7,1fr)}}
+</style>
+</head>
+<body>
+<div id="lock" class="lock">
+ <div class="lockbox">
+  <div class="brand" style="color:#146b53">TBK ACCOUNT</div>
+  <h1>तनुजा बचत खाता</h1>
+  <p class="muted" id="lockText">अपना 4 अंकों का PIN बनाएँ।</p>
+  <div class="field"><label for="pin">4 अंकों का PIN</label><input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"></div>
+  <button class="primary" id="unlockBtn">आगे बढ़ें</button>
+  <p class="foot">यह PIN इसी मोबाइल के इस ब्राउज़र में ऐप खोलने के लिए है।</p>
+ </div>
+</div>
+<div id="app" class="hidden">
+<header>
+ <div class="headrow"><div><div class="brand">TBK</div><h1>तनुजा बचत खाता</h1><div class="sub">आपका निजी खाता प्रबंधन</div></div><button class="secondary" id="lockBtn">🔐 लॉक</button></div>
+</header>
+<main>
+ <div class="stats">
+  <div class="stat"><small><span class="dot">👤</span>कुल सदस्य</small><strong id="sMembers">0</strong></div>
+  <div class="stat"><small><span class="dot">💰</span>कुल जमा</small><strong id="sDeposit">₹0</strong></div>
+  <div class="stat"><small><span class="dot">💸</span>कुल निकासी</small><strong id="sWithdraw">₹0</strong></div>
+  <div class="stat"><small><span class="dot">📊</span>कुल बैलेंस</small><strong id="sBalance">₹0</strong></div>
+ </div>
+ <nav id="nav">
+  <button class="navbtn active" data-tab="home"><span>🏠</span>Dashboard</button>
+  <button class="navbtn" data-tab="members"><span>👤</span>सदस्य</button>
+  <button class="navbtn" data-tab="deposit"><span>💰</span>जमा</button>
+  <button class="navbtn" data-tab="withdraw"><span>💸</span>निकासी</button>
+  <button class="navbtn" data-tab="balance"><span>📊</span>बैलेंस</button>
+  <button class="navbtn" data-tab="reports"><span>📅</span>हिसाब</button>
+  <button class="navbtn" data-tab="settings"><span>🔐</span>सेटिंग</button>
+ </nav>
+ <section id="home" class="section active">
+  <div class="panel"><h2>हाल के लेन-देन</h2><div id="recent"></div></div>
+  <div class="notice">महत्वपूर्ण: डेटा इसी मोबाइल/ब्राउज़र में सेव होता है। मोबाइल बदलने या ब्राउज़र डेटा मिटाने से पहले Settings में बैकअप डाउनलोड करें।</div>
+ </section>
+ <section id="members" class="section">
+  <div class="panel"><h2>नया ग्राहक / सदस्य</h2>
+   <div class="field"><label>सदस्य का नाम *</label><input id="mName" placeholder="पूरा नाम"></div>
+   <div class="field"><label>मोबाइल नंबर</label><input id="mPhone" inputmode="tel" placeholder="मोबाइल नंबर"></div>
+   <div class="field"><label>सदस्य नंबर (वैकल्पिक)</label><input id="mNo" placeholder="जैसे TBK001"></div>
+   <button class="primary" id="addMember">सदस्य जोड़ें</button>
+  </div>
+  <div class="panel" style="margin-top:12px"><h2>सदस्य सूची</h2><div id="memberList"></div></div>
+ </section>
+ <section id="deposit" class="section"><div class="panel"><h2>💰 जमा दर्ज करें</h2>
+  <div class="field"><label>सदस्य</label><select id="dMember"></select></div>
+  <div class="field"><label>रकम (₹)</label><input id="dAmount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="रकम"></div>
+  <div class="field"><label>तारीख</label><input id="dDate" type="date"></div>
+  <div class="field"><label>टिप्पणी (वैकल्पिक)</label><input id="dNote" placeholder="जैसे मासिक बचत"></div>
+  <button class="primary" id="saveDeposit">जमा सेव करें</button>
+ </div></section>
+ <section id="withdraw" class="section"><div class="panel"><h2>💸 निकासी दर्ज करें</h2>
+  <div class="field"><label>सदस्य</label><select id="wMember"></select></div>
+  <div class="field"><label>रकम (₹)</label><input id="wAmount" type="number" min="1" step="0.01" inputmode="decimal" placeholder="रकम"></div>
+  <div class="field"><label>तारीख</label><input id="wDate" type="date"></div>
+  <div class="field"><label>टिप्पणी (वैकल्पिक)</label><input id="wNote" placeholder="टिप्पणी"></div>
+  <button class="primary" id="saveWithdraw">निकासी सेव करें</button>
+ </div></section>
+ <section id="balance" class="section"><div class="panel"><h2>सदस्य के अनुसार बैलेंस</h2><div id="balanceList"></div></div></section>
+ <section id="reports" class="section"><div class="panel"><h2>📅 तारीख के हिसाब से हिसाब</h2>
+  <div class="row"><div class="field"><label>किस तारीख से</label><input id="fromDate" type="date"></div><div class="field"><label>किस तारीख तक</label><input id="toDate" type="date"></div></div>
+  <button class="secondary" id="filterReport" style="width:100%">हिसाब देखें</button><div id="reportSummary" style="margin-top:12px"></div><div id="reportList"></div>
+ </div></section>
+ <section id="settings" class="section"><div class="panel"><h2>🔐 PIN और डेटा</h2>
+  <div class="field"><label>नया PIN (4 अंक)</label><input id="newPin" type="password" maxlength="4" inputmode="numeric" placeholder="नया PIN"></div>
+  <button class="secondary" id="changePin" style="width:100%">PIN बदलें</button>
+  <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+  <h2>डेटा बैकअप</h2><p class="muted">अपने सदस्यों और लेन-देन की कॉपी JSON फाइल में डाउनलोड करें।</p>
+  <div class="toolbar"><button class="secondary" id="backup">बैकअप डाउनलोड</button><button class="secondary" id="restoreBtn">बैकअप वापस लाएँ</button></div>
+  <input id="restoreFile" type="file" accept=".json,application/json" class="hidden">
+  <div class="notice">PIN लॉक साधारण ऐप लॉक है, बैंक-स्तर की सुरक्षा नहीं। संवेदनशील या बड़े वित्तीय रिकॉर्ड के लिए सुरक्षित बैकअप रखें।</div>
+  <button class="secondary danger" id="clearData" style="width:100%">सारा डेटा मिटाएँ</button>
+ </div></section>
+ <p class="foot">TBK • निजी रिकॉर्ड रखने के लिए। बैंक या आधिकारिक वित्तीय सेवा नहीं।</p>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='tbk_local_v1', PINKEY='tbk_pin_v1';
+let db={members:[],tx:[]};
+const today=()=>new Date().toISOString().slice(0,10);
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+function load(){try{db=JSON.parse(localStorage.getItem(KEY))||{members:[],tx:[]}}catch(e){db={members:[],tx:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function sum(type,memberId=null){return db.tx.filter(t=>(!type||t.type===type)&&(!memberId||t.memberId===memberId)).reduce((a,t)=>a+Number(t.amount),0)}
+function bal(id){return sum('deposit',id)-sum('withdraw',id)}
+function memberName(id){return db.members.find(m=>m.id===id)?.name||'हटाया गया सदस्य'}
+function txHtml(t){return `<div class="item"><div class="itemtop"><div><b>${esc(memberName(t.memberId))}</b><div class="muted">${t.date} · ${t.note?esc(t.note):'कोई टिप्पणी नहीं'}</div></div><div class="amt ${t.type==='deposit'?'deposit':'withdraw'}">${t.type==='deposit'?'+':'−'}${money(t.amount)}</div></div><div class="muted">${t.type==='deposit'?'जमा':'निकासी'}</div></div>`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ $('sMembers').textContent=db.members.length;$('sDeposit').textContent=money(sum('deposit'));$('sWithdraw').textContent=money(sum('withdraw'));$('sBalance').textContent=money(sum('deposit')-sum('withdraw'));
+ $('recent').innerHTML=db.tx.length?[...db.tx].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).slice(0,6).map(txHtml).join(''):'<div class="empty">अभी कोई लेन-देन नहीं है।</div>';
+ $('memberList').innerHTML=db.members.length?db.members.map(m=>`<div class="item"><div class="itemtop"><div><b>${esc(m.name)}</b><div class="muted">${esc(m.no||'सदस्य')} · ${esc(m.phone||'मोबाइल नहीं')}</div></div><div class="amt">${money(bal(m.id))}</div></div></div>`).join(''):'<div class="empty">अभी सदस्य नहीं हैं।</div>';
+ const opts='<option value="">सदस्य चुनें</option>'+db.members.map(m=>`<option value="${m.id}">${esc(m.name)}${m.no?' · '+esc(m.no):''}</option>`).join('');
+ $('dMember').innerHTML=opts;$('wMember').innerHTML=opts;
+ $('balanceList').innerHTML=db.members.length?db.members.map(m=>`<div class="item itemtop"><div><b>${esc(m.name)}</b><div class="muted">जमा ${money(sum('deposit',m.id))} · निकासी ${money(sum('withdraw',m.id))}</div></div><div class="amt">${money(bal(m.id))}</div></div>`).join(''):'<div class="empty">पहले सदस्य जोड़ें।</div>';
+}
+function show(tab){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===tab));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='reports')runReport()}
+document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function startApp(){ $('lock').classList.add('hidden');$('app').classList.remove('hidden');load();render()}
+$('unlockBtn').onclick=()=>{let p=$('pin').value;if(!/^\d{4}$/.test(p)){alert('कृपया 4 अंकों का PIN डालें।');return}let old=localStorage.getItem(PINKEY);if(!old){localStorage.setItem(PINKEY,p);startApp()}else if(old===p){startApp()}else alert('PIN सही नहीं है।');};
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlockBtn').click()});
+$('lockText').textContent=localStorage.getItem(PINKEY)?'अपना PIN डालकर ऐप खोलें।':'पहली बार उपयोग: अपना 4 अंकों का PIN बनाएँ।';
+$('lockBtn').onclick=()=>{ $('app').classList.add('hidden');$('lock').classList.remove('hidden');$('pin').value='';$('lockText').textContent='अपना PIN डालकर ऐप खोलें।'};
+$('addMember').onclick=()=>{let name=$('mName').value.trim();if(!name){alert('सदस्य का नाम लिखें।');return}db.members.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,phone:$('mPhone').value.trim(),no:$('mNo').value.trim()});$('mName').value=$('mPhone').value=$('mNo').value='';save();alert('सदस्य जोड़ दिया गया।')};
+function addTx(type){let id=$(type==='deposit'?'dMember':'wMember').value,amount=Number($(type==='deposit'?'dAmount':'wAmount').value),date=$(type==='deposit'?'dDate':'wDate').value,note=$(type==='deposit'?'dNote':'wNote').value.trim();if(!id){alert('सदस्य चुनें।');return}if(!Number.isFinite(amount)||amount<=0){alert('सही रकम लिखें।');return}if(type==='withdraw'&&amount>bal(id)){alert('इस सदस्य का बैलेंस पर्याप्त नहीं है।');return}db.tx.push({id:Date.now().toString()+Math.random().toString(16).slice(2),memberId:id,type,amount,date:date||today(),note,created:Date.now()});$(type==='deposit'?'dAmount':'wAmount').value='';$(type==='deposit'?'dNote':'wNote').value='';save();alert(type==='deposit'?'जमा सेव हो गया।':'निकासी सेव हो गई।')}
+$('saveDeposit').onclick=()=>addTx('deposit');$('saveWithdraw').onclick=()=>addTx('withdraw');
+$('dDate').value=$('wDate').value=today();$('fromDate').value=today();$('toDate').value=today();
+function runReport(){let f=$('fromDate').value,t=$('toDate').value,arr=db.tx.filter(x=>(!f||x.date>=f)&&(!t||x.date<=t)).sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created),d=arr.filter(x=>x.type==='deposit').reduce((s,x)=>s+x.amount,0),w=arr.filter(x=>x.type==='withdraw').reduce((s,x)=>s+x.amount,0);$('reportSummary').innerHTML=`<div class="stats"><div class="stat"><small>जमा</small><strong>${money(d)}</strong></div><div class="stat"><small>निकासी</small><strong>${money(w)}</strong></div></div><p><b>शुद्ध बदलाव: ${money(d-w)}</b></p>`;$('reportList').innerHTML=arr.length?arr.map(txHtml).join(''):'<div class="empty">इस तारीख में कोई लेन-देन नहीं।</div>'}
+$('filterReport').onclick=runReport;
+$('changePin').onclick=()=>{let p=$('newPin').value;if(!/^\d{4}$/.test(p)){alert('नया PIN 4 अंक का होना चाहिए।');return}localStorage.setItem(PINKEY,p);$('newPin').value='';alert('PIN बदल दिया गया।')};
+$('backup').onclick=()=>{let blob=new Blob([JSON.stringify({app:'TBK',version:1,db},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='TBK-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('restoreBtn').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let x=JSON.parse(await file.text());if(!x.db||!Array.isArray(x.db.members)||!Array.isArray(x.db.tx))throw Error();if(confirm('मौजूदा डेटा की जगह बैकअप का डेटा लाएँ?')){db=x.db;save();alert('बैकअप वापस आ गया।')}}catch(err){alert('यह सही TBK बैकअप फाइल नहीं है।')}e.target.value=''};
+$('clearData').onclick=()=>{if(confirm('क्या आप वाकई सभी सदस्य और लेन-देन मिटाना चाहते हैं? यह वापस नहीं आएगा।')&&confirm('आखिरी पुष्टि: पहले बैकअप लिया है?')){db={members:[],tx:[]};save();alert('ऐप का डेटा मिटा दिया गया।')}};
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
